@@ -1,133 +1,81 @@
-# AI Novel Listener - Operational Guide
+# READ_FOR_ME
 
-This guide provides instructions on how to set up, run, and deploy the AI Novel Listener project.
+This is a Flask application that fetches content from a given URL, extracts readable text, detects chapters, and synthesizes speech using Google Cloud Text-to-Speech.
 
-## Project Structure
+## Setup
 
-The project has the following key files and directories:
+1.  **Clone the repository:**
+    ```bash
+    git clone https://github.com/AbhijeetAndhalkar/READ_FOR_ME.git
+    cd READ_FOR_ME
+    ```
 
-```
-.
-├── app.py              # Flask backend application
-├── requirements.txt    # Python dependencies for the backend
-├── vercel.json         # Vercel deployment configuration
-├── run.bat             # Windows batch script to run the project locally
-├── venv/               # Python virtual environment
-│   └── index.html      # Frontend HTML file
-└── venv/.gitignore     # Git ignore file for the virtual environment
-```
+2.  **Create a virtual environment and install dependencies:**
+    ```bash
+    python -m venv venv
+    # On Windows
+    .\venv\Scripts\activate
+    # On macOS/Linux
+    source venv/bin/activate
+    pip install -r requirements.txt
+    ```
 
-## Local Setup and Running
+3.  **Google Cloud Text-to-Speech Setup:**
+    *   Enable the Google Cloud Text-to-Speech API in your Google Cloud project.
+    *   Create a service account key and download it as a JSON file.
+    *   Set the `GOOGLE_APPLICATION_CREDENTIALS` environment variable to the path of your JSON key file.
+        *   **Windows:** `$env:GOOGLE_APPLICATION_CREDENTIALS="C:\path\to\your\keyfile.json"`
+        *   **macOS/Linux:** `export GOOGLE_APPLICATION_CREDENTIALS="/path/to/your/keyfile.json"`
 
-Follow these steps to run the project on your local machine:
+## Running the Application
 
-### 1. Activate Virtual Environment
-
-First, activate the Python virtual environment.
-
-```bash
-.\venv\Scripts\activate
-```
-
-### 2. Install Dependencies
-
-Install the required Python packages using pip:
-
-```bash
-pip install -r requirements.txt
-```
-
-### 3. Run the Project
-
-You can use the provided `run.bat` script to start both the Flask backend and open the frontend in your browser.
-
-```bash
-.\run.bat
-```
-
-Alternatively, you can run them separately:
-
-**Run Backend (Flask API):**
+To run the Flask application:
 
 ```bash
 python app.py
 ```
 
-**Open Frontend:**
+The application will be accessible at `http://127.0.0.1:5000/`.
 
-Open the `venv/index.html` file in your web browser.
+## AI Client Configuration (Groq)
 
-## Vercel Deployment
+This application includes an AI client scaffold for Groq, which can be used for LLM functionalities like chat, generation, and embeddings (though embeddings are not directly supported by Groq's OpenAI-compatible API at this time).
 
-This project is configured for serverless deployment on Vercel, hosting both the static frontend and the Python API.
+### Environment Variables
 
-### 1. Project Structure for Vercel
+To use the Groq provider, set the following environment variables:
 
-Ensure your project structure matches the following for Vercel to correctly identify and deploy your application:
+*   `GROQ_API_KEY`: Your API key for Groq.
+*   `GROQ_BASE_URL` (Optional): The base URL for the Groq API. Defaults to `https://api.groq.com/openai/v1`.
 
-```
-.
-├── requirements.txt
-├── vercel.json
-├── venv/
-│   └── index.html
-└── app.py
-```
+### Switching Providers
 
-### 2. Configuration Files
+To enable the Groq provider, set the `USE_GROQ` environment variable to `true`.
 
--   **`requirements.txt`**: Lists all Python dependencies for the serverless function.
-    ```
-    Flask
-    requests
-    beautifulsoup4
-    python-readability
-    flask-cors
-    ```
+*   **Windows:** `$env:USE_GROQ="true"`
+*   **macOS/Linux:** `export USE_GROQ="true"`
 
--   **`vercel.json`**: Configures Vercel to use the Python runtime for `app.py` and routes traffic accordingly.
-    ```json
-    {
-      "version": 2,
-      "builds": [
-        {
-          "src": "app.py",
-          "use": "@vercel/python"
-        }
-      ],
-      "routes": [
-        {
-          "src": "/api/(.*)",
-          "dest": "/app.py"
-        },
-        {
-          "src": "/(.*)",
-          "dest": "/venv/index.html"
-        }
-      ]
-    }
-    ```
+When `USE_GROQ` is `true`, the application will attempt to use the `GroqProvider` for LLM operations. Otherwise, it will fall back to other configured providers (or raise an error if no other provider is configured for a specific LLM task).
 
-### 3. Frontend URL Update
+### Secret Management
 
-Before deploying, update the `BACKEND_URL` variable in `venv/index.html` to point to your deployed Vercel domain. Replace `YOUR_VERCEL_DOMAIN` with your actual Vercel domain.
+For production environments, it is highly recommended to manage your `GROQ_API_KEY` securely:
 
-```javascript
-const BACKEND_URL = 'YOUR_VERCEL_DOMAIN/api';
-```
+*   **GitHub Actions:** Use GitHub Secrets.
+*   **Vault/Secret Manager:** Integrate with a dedicated secret management service like HashiCorp Vault or Google Secret Manager.
+*   **Environment Variables:** For local development, setting environment variables directly is acceptable.
 
-### 4. Deployment Steps
+## API Endpoints
 
-1.  **Install Vercel CLI:** If you haven't already, install the Vercel CLI globally:
-    ```bash
-    npm install -g vercel
-    ```
-2.  **Login to Vercel:**
-    ```bash
-    vercel login
-    ```
-3.  **Deploy:** Navigate to your project's root directory in the terminal and run the deploy command:
-    ```bash
-    vercel
-    ```
-    Follow the prompts to link your project and deploy. Vercel will automatically detect the `vercel.json` configuration and deploy your Flask API as a serverless function and `venv/index.html` as a static asset.
+*   `/`: Serves the `index.html` file.
+*   `/fetch_novel` (POST): Fetches content from a URL, extracts readable text, and detects chapters.
+    *   **Request Body:** `{"url": "your_url_here"}`
+    *   **Response:** `{"chapters": [{"title": "Chapter Title", "text": "Chapter content"}]}`
+*   `/list_voices` (GET): Lists available Google Cloud Text-to-Speech voices.
+    *   **Response:** `{"voices": [{"name": "voice_name", "languageCodes": ["en-US"], ...}]}`
+*   `/fetch_chapters` (POST): Fetches and extracts chapters from a Project Gutenberg novel URL.
+    *   **Request Body:** `{"url": "project_gutenberg_url_here"}`
+    *   **Response:** `{"chapters": [{"title": "Chapter Title", "text": "Chapter content"}]}`
+*   `/synthesize` (POST): Synthesizes speech from text using Google Cloud Text-to-Speech.
+    *   **Request Body:** `{"text": "Your text here", "voiceName": "en-US-Standard-B", "languageCode": "en-US", "speakingRate": 1.0, "pitch": 0.0}`
+    *   **Response:** MP3 audio file.

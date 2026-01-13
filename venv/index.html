@@ -5,570 +5,231 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>AI Novel Listener</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --dark-bg: #1a1a2e;
-            --dark-panel: #16213e;
-            --dark-border: #0f3460;
-            --light-text: #e0e0e0;
-            --accent-blue: #007bff; /* Original blue, can be changed to a glowing blue/green */
-            --accent-blue-hover: #0056b3;
-            --glow-blue: #0f3460; /* A subtle glow color */
-            --text-highlight: #e94560; /* A contrasting highlight color */
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            margin: 0;
-            background-color: var(--dark-bg);
-            color: var(--light-text);
-            line-height: 1.6;
-            display: flex;
-            flex-direction: column;
-            min-height: 100vh;
-            background-image: radial-gradient(circle at top left, #2c3e50, transparent),
-                              radial-gradient(circle at bottom right, #1a1a2e, transparent);
-            background-size: 50% 50%;
-            background-repeat: no-repeat;
-            background-attachment: fixed;
-        }
-
-        .navbar {
-            background-color: var(--dark-panel);
-            color: var(--light-text);
-            padding: 15px 30px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.5);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid var(--dark-border);
-        }
-        .navbar h1 {
-            margin: 0;
-            font-size: 28px;
-            color: var(--text-highlight);
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-shadow: 0 0 8px rgba(233, 69, 96, 0.5);
-        }
-        .navbar-links a {
-            color: var(--light-text);
-            text-decoration: none;
-            margin-left: 25px;
-            font-size: 17px;
-            font-weight: 400;
-            transition: color 0.3s ease, text-shadow 0.3s ease;
-        }
-        .navbar-links a:hover {
-            color: var(--accent-blue);
-            text-shadow: 0 0 5px var(--accent-blue);
-        }
-
-        .container {
-            max-width: 900px;
-            margin: 40px auto;
-            padding: 30px;
-            background-color: var(--dark-panel);
-            border-radius: 15px;
-            box-shadow: 0 8px 25px rgba(0,0,0,0.6), 0 0 20px var(--glow-blue) inset;
-            border: 1px solid var(--dark-border);
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        h2 {
-            color: var(--text-highlight);
-            text-align: center;
-            margin-bottom: 25px;
-            font-size: 32px;
-            font-weight: 700;
-            text-shadow: 0 0 10px rgba(233, 69, 96, 0.4);
-        }
-        p {
-            text-align: center;
-            margin-bottom: 30px;
-            font-size: 18px;
-            color: var(--light-text);
-            opacity: 0.8;
-        }
-        .input-group {
-            display: flex;
-            margin-bottom: 30px;
-            border-radius: 10px;
-            overflow: hidden;
-            box-shadow: 0 0 15px rgba(0, 123, 255, 0.3);
-            border: 1px solid var(--accent-blue);
-        }
-        input[type="text"] {
-            flex-grow: 1;
-            padding: 15px 20px;
-            border: none;
-            background-color: #2a3b5b; /* Slightly lighter dark for input */
-            color: var(--light-text);
-            font-size: 17px;
-            outline: none;
-            transition: box-shadow 0.3s ease;
-        }
-        input[type="text"]::placeholder {
-            color: rgba(224, 224, 224, 0.5);
-        }
-        input[type="text"]:focus {
-            box-shadow: 0 0 10px rgba(0, 123, 255, 0.6);
-        }
-        button {
-            padding: 15px 30px;
-            background-color: var(--accent-blue);
-            color: white;
-            border: none;
-            cursor: pointer;
-            font-size: 17px;
-            font-weight: 600;
-            border-radius: 0 10px 10px 0; /* Rounded only on right side */
-            transition: background-color 0.3s ease, transform 0.2s ease, box-shadow 0.3s ease;
-            outline: none;
-            box-shadow: 0 4px 10px rgba(0, 123, 255, 0.3);
-        }
-        button:hover {
-            background-color: var(--accent-blue-hover);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 15px rgba(0, 123, 255, 0.5);
-        }
-        button:active {
-            transform: translateY(0);
-            box-shadow: 0 2px 5px rgba(0, 123, 255, 0.2);
-        }
-        button:disabled {
-            background-color: #4a5a7a;
-            cursor: not-allowed;
-            box-shadow: none;
-            transform: none;
-        }
-        .status-message {
-            margin-top: 15px;
-            text-align: center;
-            font-style: italic;
-            color: var(--light-text);
-            min-height: 20px;
-            opacity: 0.7;
-        }
-        .error {
-            color: #e94560; /* Red accent for errors */
-            font-weight: bold;
-            text-shadow: 0 0 5px rgba(233, 69, 96, 0.5);
-        }
-        .controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 20px;
-            margin-top: 30px;
-            margin-bottom: 30px;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background-color: #2a3b5b; /* Slightly lighter dark for controls panel */
-            border-radius: 12px;
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.4), 0 0 15px rgba(0, 123, 255, 0.2);
-            border: 1px solid var(--dark-border);
-        }
-        .controls label {
-            font-weight: 600;
-            color: var(--light-text);
-            font-size: 16px;
-        }
-        .controls select,
-        .controls input[type="range"] {
-            padding: 10px 12px;
-            border: 1px solid var(--dark-border);
-            border-radius: 8px;
-            font-size: 16px;
-            background-color: #1a2a4a; /* Darker background for inputs */
-            color: var(--light-text);
-            box-shadow: inset 0 1px 5px rgba(0,0,0,0.3);
-            appearance: none; /* Remove default styles for select */
-            -webkit-appearance: none;
-            -moz-appearance: none;
-        }
-        .controls select {
-            background-image: url('data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22292.4%22%20height%3D%22292.4%22%3E%3Cpath%20fill%3D%22%23e0e0e0%22%20d%3D%22M287%20197.3l-11.7-11.7c-4.7-4.7-12.3-4.7-17%200L146.2%20259.4%2043.1%20156.3c-4.7-4.7-12.3-4.7-17%200L14.4%20168c-4.7%204.7-4.7%2012.3%200%2017l124.8%20124.8c4.7%204.7%2012.3%204.7%2017%200l124.8-124.8c4.7-4.7%204.7-12.3%200-17z%22%2F%3E%3C%2Fsvg%3E');
-            background-repeat: no-repeat;
-            background-position: right 10px center;
-            background-size: 12px;
-            padding-right: 30px; /* Make space for the arrow */
-        }
-        input[type="range"] {
-            width: 150px;
-            height: 10px;
-            background: #0f3460; /* Darker track */
-            border-radius: 5px;
-            outline: none;
-            transition: opacity .2s;
-        }
-        input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: var(--accent-blue);
-            cursor: pointer;
-            box-shadow: 0 0 8px var(--accent-blue);
-            transition: background 0.3s ease, box-shadow 0.3s ease;
-        }
-        input[type="range"]::-webkit-slider-thumb:hover {
-            background: var(--accent-blue-hover);
-            box-shadow: 0 0 12px var(--accent-blue-hover);
-        }
-        input[type="range"]::-moz-range-thumb {
-            width: 22px;
-            height: 22px;
-            border-radius: 50%;
-            background: var(--accent-blue);
-            cursor: pointer;
-            box-shadow: 0 0 8px var(--accent-blue);
-            transition: background 0.3s ease, box-shadow 0.3s ease;
-        }
-        input[type="range"]::-moz-range-thumb:hover {
-            background: var(--accent-blue-hover);
-            box-shadow: 0 0 12px var(--accent-blue-hover);
-        }
-        #speedValue {
-            font-weight: 600;
-            color: var(--text-highlight);
-            min-width: 45px;
-            text-align: center;
-            font-size: 16px;
-        }
-        #output {
-            margin-top: 30px;
-            padding: 25px;
-            background-color: #2a3b5b; /* Dark panel for output */
-            border: 1px solid var(--dark-border);
-            border-radius: 12px;
-            white-space: pre-wrap;
-            max-height: 400px;
-            overflow-y: auto;
-            line-height: 1.8;
-            font-size: 1.1em;
-            color: var(--light-text);
-            box-shadow: inset 0 0 10px rgba(0,0,0,0.4);
-            flex-grow: 1; /* Allow output to take available space */
-        }
-        #output::-webkit-scrollbar {
-            width: 8px;
-        }
-        #output::-webkit-scrollbar-track {
-            background: #1a1a2e;
-            border-radius: 10px;
-        }
-        #output::-webkit-scrollbar-thumb {
-            background: var(--accent-blue);
-            border-radius: 10px;
-            border: 2px solid #1a1a2e;
-        }
-        #output::-webkit-scrollbar-thumb:hover {
-            background: var(--accent-blue-hover);
-        }
-    </style>
+    <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body>
-    <div class="navbar">
-        <a href="index.html" style="text-decoration: none;"><h1 style="color: var(--text-highlight); margin: 0;">AI Novel Listener</h1></a>
-        <div class="navbar-links">
-            <a href="#">Home</a>
-            <a href="#">About</a>
-            <a href="#">Contact</a>
+<body class="font-inter bg-[#1a1a2e] text-[#e0e0e0] leading-relaxed flex flex-col min-h-screen bg-gradient-to-br from-[#2c3e50] to-[#1a1a2e] bg-fixed">
+    <nav class="bg-[#16213e] text-[#e0e0e0] py-4 px-8 shadow-lg flex justify-between items-center border-b border-[#0f3460]">
+        <a href="index.html" class="no-underline">
+            <h1 class="m-0 text-3xl font-bold text-[#e94560] tracking-wide drop-shadow-lg">AI Novel Listener</h1>
+        </a>
+        <div class="flex space-x-6">
+            <a href="#" class="text-[#e0e0e0] no-underline text-lg font-normal transition duration-300 ease-in-out hover:text-[#007bff] hover:drop-shadow-md">Home</a>
+            <a href="#" class="text-[#e0e0e0] no-underline text-lg font-normal transition duration-300 ease-in-out hover:text-[#007bff] hover:drop-shadow-md">About</a>
+            <a href="#" class="text-[#e0e0e0] no-underline text-lg font-normal transition duration-300 ease-in-out hover:text-[#007bff] hover:drop-shadow-md">Contact</a>
         </div>
-    </div>
+    </nav>
 
-    <div class="container">
-        <h2>Extract and Listen</h2>
-        <p>Enter a URL to extract its main text content and have it read aloud.</p>
-        <div class="input-group">
-            <input type="text" id="urlInput" placeholder="e.g., https://www.nytimes.com/article-title">
-            <button onclick="extractAndRead()">Extract & Read Aloud</button>
+    <main class="max-w-3xl mx-auto my-10 p-8 bg-[#16213e] rounded-xl shadow-2xl border border-[#0f3460] flex-grow flex flex-col">
+        <h2 class="text-[#e94560] text-center mb-6 text-4xl font-bold drop-shadow-lg">AI Novel Listener</h2>
+        <p class="text-center mb-8 text-lg text-[#e0e0e0] opacity-80">Paste a Project Gutenberg URL to fetch chapters and listen.</p>
+        
+        <div class="flex mb-8 rounded-lg overflow-hidden shadow-xl border border-[#007bff]">
+            <input type="text" id="novelUrl" placeholder="Paste Project Gutenberg URL here..." class="flex-grow p-4 border-none bg-[#2a3b5b] text-[#e0e0e0] text-lg outline-none transition duration-300 ease-in-out focus:shadow-outline-blue">
+            <button id="fetchBtn" class="px-8 py-4 bg-[#007bff] text-white border-none cursor-pointer text-lg font-semibold rounded-r-lg transition duration-300 ease-in-out hover:bg-[#0056b3] hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#007bff] focus:ring-opacity-50">🔎 Fetch Chapters</button>
         </div>
-        <div class="status-message" id="statusMessage"></div>
+        <div class="mt-4 text-center italic text-[#e0e0e0] min-h-[20px] opacity-70" id="statusMessage"></div>
 
-        <div class="controls">
-            <button onclick="playText()" id="playButton" disabled>Play</button>
-            <button onclick="pauseText()" id="pauseButton" disabled>Pause</button>
-            <button onclick="stopText()" id="stopButton" disabled>Stop</button>
+        <div id="chapters" class="hidden mb-8">
+            <h3 class="font-semibold text-[#e0e0e0] text-base block mb-2">Chapters Found:</h3>
+            <ul id="chapterList" class="list-disc list-inside bg-[#1a2a4a] p-4 rounded-lg max-h-60 overflow-y-auto custom-scrollbar"></ul>
+        </div>
+
+        <div class="flex flex-wrap gap-5 mt-8 mb-8 items-center justify-center p-5 bg-[#2a3b5b] rounded-xl shadow-inner-lg border border-[#0f3460]">
+            <audio id="audioPlayer" controls class="w-full"></audio>
             
-            <label for="voiceSelect">Voice:</label>
-            <select id="voiceSelect"></select>
+            <label for="voiceNameSelect" class="font-semibold text-[#e0e0e0] text-base">Voice:</label>
+            <select id="voiceNameSelect" class="p-2 border border-[#0f3460] rounded-lg text-base bg-[#1a2a4a] text-[#e0e0e0] shadow-inner appearance-none custom-select"></select>
 
-            <label for="speedSlider">Speed:</label>
-            <input type="range" id="speedSlider" min="0.5" max="2" value="1" step="0.1">
-            <span id="speedValue">1.0x</span>
+            <label for="languageCodeSelect" class="font-semibold text-[#e0e0e0] text-base">Language:</label>
+            <select id="languageCodeSelect" class="p-2 border border-[#0f3460] rounded-lg text-base bg-[#1a2a4a] text-[#e0e0e0] shadow-inner appearance-none custom-select"></select>
+
+            <label for="speedSlider" class="font-semibold text-[#e0e0e0] text-base">Speed:</label>
+            <input type="range" id="speedSlider" min="0.25" max="4.0" value="1.0" step="0.05" class="w-36 h-2 bg-[#0f3460] rounded-lg outline-none slider-thumb">
+            <span id="speedValue" class="font-semibold text-[#e94560] min-w-[45px] text-center text-base">1.0x</span>
+
+            <label for="pitchSlider" class="font-semibold text-[#e0e0e0] text-base">Pitch:</label>
+            <input type="range" id="pitchSlider" min="-20.0" max="20.0" value="0.0" step="0.5" class="w-36 h-2 bg-[#0f3460] rounded-lg outline-none slider-thumb">
+            <span id="pitchValue" class="font-semibold text-[#e94560] min-w-[45px] text-center text-base">0.0</span>
         </div>
 
-        <h3>Extracted Text Preview:</h3>
-        <div id="output"></div>
-    </div>
+        <h3 class="mt-8 text-2xl font-bold text-[#e94560]">Chapter Text Preview:</h3>
+        <div id="chapterTextOutput" class="mt-6 p-6 bg-[#2a3b5b] border border-[#0f3460] rounded-xl whitespace-pre-wrap max-h-[400px] overflow-y-auto leading-relaxed text-lg text-[#e0e0e0] shadow-inner flex-grow custom-scrollbar"></div>
+    </main>
 
     <script>
-        // IMPORTANT: For local testing, set this to 'http://127.0.0.1:5000'.
-        // For Render deployment, replace with your deployed backend service URL (e.g., 'https://your-backend-service.onrender.com').
         const BACKEND_URL = 'http://127.0.0.1:5000'; 
-        const urlInput = document.getElementById('urlInput');
-        const outputDiv = document.getElementById('output');
+        const novelUrlInput = document.getElementById("novelUrl");
+        const fetchBtn = document.getElementById("fetchBtn");
+        const chaptersDiv = document.getElementById("chapters");
+        const chapterList = document.getElementById("chapterList");
         const statusMessage = document.getElementById('statusMessage');
-        const voiceSelect = document.getElementById('voiceSelect');
+        const audioPlayer = document.getElementById('audioPlayer');
+        const voiceNameSelect = document.getElementById('voiceNameSelect');
+        const languageCodeSelect = document.getElementById('languageCodeSelect');
         const speedSlider = document.getElementById('speedSlider');
         const speedValueSpan = document.getElementById('speedValue');
-        const playButton = document.getElementById('playButton');
-        const pauseButton = document.getElementById('pauseButton');
-        const stopButton = document.getElementById('stopButton');
+        const pitchSlider = document.getElementById('pitchSlider');
+        const pitchValueSpan = document.getElementById('pitchValue');
 
-        let utterance = null;
-        let voices = [];
-        let selectedVoice = null; // Global variable to hold the selected voice
+        let chaptersData = []; // Store fetched chapters
 
-        function populateVoiceList() {
-            voices = window.speechSynthesis.getVoices();
-            voiceSelect.innerHTML = ''; // Clear existing options
-            console.log('Populating voice list. Found voices:', voices.length);
-            if (voices.length === 0) {
-                console.warn('No speech synthesis voices found. Ensure your browser supports it and voices are installed.');
-                statusMessage.textContent = 'Warning: No speech voices found. Audio playback may not work.';
-                statusMessage.classList.add('error');
-            }
-
-            let defaultVoiceFound = false;
-            voices.forEach((voice) => {
-                const option = document.createElement('option');
-                option.textContent = `${voice.name} (${voice.lang})`;
-                option.setAttribute('data-lang', voice.lang);
-                option.setAttribute('data-name', voice.name);
-                if (voice.default) {
-                    option.selected = true;
-                    defaultVoiceFound = true;
-                }
-                voiceSelect.appendChild(option);
-            });
-
-            // If no default voice was found, select the first available one
-            if (!defaultVoiceFound && voices.length > 0) {
-                voiceSelect.options[0].selected = true;
-            }
-            // Update the global selectedVoice variable
-            selectedVoice = voices.find(voice => voice.name === voiceSelect.selectedOptions[0].getAttribute('data-name'));
-            console.log('Initial selected voice:', selectedVoice ? selectedVoice.name : 'None');
-        }
-
-        // Function to check and populate voices, with a retry mechanism
-        function checkAndPopulateVoices() {
-            populateVoiceList();
-            if (voices.length === 0) {
-                console.log('Retrying voice population in 200ms...');
-                setTimeout(checkAndPopulateVoices, 200); // Retry after a short delay
-            } else {
-                console.log('Voices successfully loaded after retries.');
-                // Clear the warning message if voices are found after a delay
-                if (statusMessage.textContent.includes('No speech voices found')) {
-                    statusMessage.textContent = '';
-                    statusMessage.classList.remove('error');
-                }
-            }
-        }
-
-        // Populate voices when they are loaded
-        if (speechSynthesis.onvoiceschanged !== undefined) {
-            speechSynthesis.onvoiceschanged = checkAndPopulateVoices;
-        }
-        checkAndPopulateVoices(); // Initial call to start the process
-
-        // Event listener for voice selection change
-        voiceSelect.addEventListener('change', () => {
-            const selectedVoiceName = voiceSelect.selectedOptions[0].getAttribute('data-name');
-            selectedVoice = voices.find(voice => voice.name === selectedVoiceName);
-            console.log('Voice changed to:', selectedVoice ? selectedVoice.name : 'None');
-            // If speech is active, update the utterance voice
-            if (utterance && speechSynthesis.speaking) {
-                speechSynthesis.cancel(); // Stop current speech
-                speakText(utterance.text); // Restart with new voice
-            }
-        });
-
-        speedSlider.addEventListener('input', () => {
-            speedValueSpan.textContent = `${speedSlider.value}x`;
-            if (utterance && speechSynthesis.speaking) {
-                utterance.rate = parseFloat(speedSlider.value);
-            }
-        });
-
-        function setControlsState(isPlaying, hasText) {
-            console.log(`setControlsState: isPlaying=${isPlaying}, hasText=${hasText}, speechSynthesis.speaking=${speechSynthesis.speaking}, speechSynthesis.paused=${speechSynthesis.paused}`);
-            playButton.disabled = isPlaying || !hasText;
-            pauseButton.disabled = !isPlaying;
-            stopButton.disabled = !isPlaying;
-            console.log(`Buttons state: Play=${playButton.disabled ? 'disabled' : 'enabled'}, Pause=${pauseButton.disabled ? 'disabled' : 'enabled'}, Stop=${stopButton.disabled ? 'disabled' : 'enabled'}`);
-        }
-
-        setControlsState(false, false); // Initial state
-
-        async function extractAndRead() {
-            const url = urlInput.value;
-            statusMessage.textContent = 'Extracting text...';
-            outputDiv.innerHTML = '';
-            outputDiv.classList.remove('error');
-            setControlsState(false, false);
-
+        fetchBtn.onclick = async () => {
+            const url = novelUrlInput.value;
             if (!url) {
-                statusMessage.textContent = 'Error: URL is required.';
-                statusMessage.classList.add('error');
+                statusMessage.textContent = "Please enter a URL!";
+                statusMessage.classList.remove('text-green-500', 'text-yellow-500');
+                statusMessage.classList.add('text-red-500');
                 return;
             }
 
+            statusMessage.textContent = "Loading chapters...";
+            statusMessage.classList.remove('text-red-500', 'text-green-500');
+            statusMessage.classList.add('text-yellow-500');
+            chaptersDiv.classList.add("hidden");
+            chapterList.innerHTML = "";
+            audioPlayer.pause();
+            audioPlayer.src = '';
+
             try {
-                const response = await fetch(`${BACKEND_URL}/extract_text`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({ url: url })
+                const res = await fetch(`${BACKEND_URL}/fetch_chapters`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ url })
                 });
 
+                const data = await res.json();
+                
+                if (!res.ok) {
+                    statusMessage.textContent = data.error || "Error fetching chapters";
+                    statusMessage.classList.remove('text-yellow-500', 'text-green-500');
+                    statusMessage.classList.add('text-red-500');
+                    return;
+                }
+
+                chaptersData = data.chapters; // Store chapters globally
+                chaptersDiv.classList.remove("hidden");
+                chapterList.innerHTML = "";
+                chaptersData.forEach((ch, i) => {
+                    const li = document.createElement("li");
+                    li.innerHTML = `<button onclick="readChapter(${i})" class="text-[#007bff] hover:underline">${ch.title}</button>`;
+                    chapterList.appendChild(li);
+                });
+                statusMessage.textContent = `Successfully fetched ${chaptersData.length} chapters.`;
+                statusMessage.classList.remove('text-yellow-500', 'text-red-500');
+                statusMessage.classList.add('text-green-500');
+
+            } catch (e) {
+                statusMessage.textContent = `Network error: ${e.message}`;
+                statusMessage.classList.remove('text-yellow-500', 'text-green-500');
+                statusMessage.classList.add('text-red-500');
+            }
+        };
+
+        async function readChapter(i) {
+            const chapter = chaptersData[i];
+            if (!chapter) {
+                statusMessage.textContent = "Invalid chapter selected.";
+                statusMessage.classList.remove('text-yellow-500', 'text-green-500');
+                statusMessage.classList.add('text-red-500');
+                return;
+            }
+
+            chapterTextOutput.innerText = chapter.text; // Display chapter text
+            statusMessage.textContent = `Synthesizing "${chapter.title}"...`;
+            statusMessage.classList.remove('text-red-500', 'text-green-500');
+            statusMessage.classList.add('text-yellow-500');
+            audioPlayer.pause();
+            audioPlayer.src = '';
+
+            try {
+                const res = await fetch(`${BACKEND_URL}/synthesize`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        text: chapter.text,
+                        voiceName: voiceNameSelect.value,
+                        languageCode: languageCodeSelect.value,
+                        speakingRate: parseFloat(speedSlider.value),
+                        pitch: parseFloat(pitchSlider.value)
+                    })
+                });
+
+                if (!res.ok) {
+                    const errorData = await res.json();
+                    statusMessage.textContent = `Error synthesizing speech: ${errorData.error || 'Unknown error'}`;
+                    statusMessage.classList.remove('text-yellow-500', 'text-green-500');
+                    statusMessage.classList.add('text-red-500');
+                    return;
+                }
+
+                const blob = await res.blob();
+                audioPlayer.src = URL.createObjectURL(blob);
+                audioPlayer.play();
+                statusMessage.textContent = `Playing "${chapter.title}"`;
+                statusMessage.classList.remove('text-yellow-500', 'text-red-500');
+                statusMessage.classList.add('text-green-500');
+
+            } catch (e) {
+                statusMessage.textContent = `Network error during speech synthesis: ${e.message}`;
+                statusMessage.classList.remove('text-yellow-500', 'text-green-500');
+                statusMessage.classList.add('text-red-500');
+            }
+        }
+
+        async function populateVoiceAndLanguageSelectors() {
+            voiceNameSelect.innerHTML = '';
+            languageCodeSelect.innerHTML = '';
+            const languages = new Set();
+
+            try {
+                const response = await fetch(`${BACKEND_URL}/list_voices`);
                 const data = await response.json();
 
                 if (response.ok) {
-                    outputDiv.innerText = data.text;
-                    statusMessage.textContent = 'Text extracted successfully!';
-                    statusMessage.classList.remove('error');
-                    console.log('Extracted text length:', data.text ? data.text.length : 0);
-                    if (data.text) {
-                        // Ensure utterance is created before setting controls for speaking
-                        utterance = new SpeechSynthesisUtterance(data.text);
-                        if (selectedVoice) {
-                            utterance.voice = selectedVoice;
-                        }
-                        utterance.rate = parseFloat(speedSlider.value);
+                    const voices = data.voices;
+                    voices.forEach(voice => {
+                        const option = document.createElement('option');
+                        option.value = voice.name;
+                        option.textContent = `${voice.name} (${voice.languageCodes.join(', ')}) [${voice.ssmlGender}]`;
+                        voiceNameSelect.appendChild(option);
+                        voice.languageCodes.forEach(lang => languages.add(lang));
+                    });
 
-                        utterance.onstart = () => {
-                            console.log('SpeechSynthesisUtterance.onstart');
-                            setControlsState(true, true);
-                        };
-                        utterance.onend = () => {
-                            console.log('SpeechSynthesisUtterance.onend');
-                            setControlsState(false, true);
-                        };
-                        utterance.onerror = (event) => {
-                            console.error('SpeechSynthesisUtterance.onerror', event);
-                            statusMessage.textContent = `Speech error: ${event.error}`;
-                            statusMessage.classList.add('error');
-                            setControlsState(false, true);
-                        };
-                        
-                        speechSynthesis.speak(utterance); // Automatically start reading
-                        console.log('SpeechSynthesis.speak called after extraction. speechSynthesis.speaking:', speechSynthesis.speaking);
-                        setControlsState(true, true); // Set controls to playing state
-                    } else {
-                        statusMessage.textContent = 'No readable text found on the page.';
-                    }
+                    languages.forEach(lang => {
+                        const option = document.createElement('option');
+                        option.value = lang;
+                        option.textContent = lang;
+                        languageCodeSelect.appendChild(option);
+                    });
+
+                    // Set defaults
+                    voiceNameSelect.value = "en-US-Standard-B"; // Default to a common standard voice
+                    languageCodeSelect.value = "en-US"; // Default to a common language
+                    statusMessage.textContent = 'Voices loaded successfully.';
+                    statusMessage.classList.remove('text-red-500', 'text-yellow-500');
+                    statusMessage.classList.add('text-green-500');
                 } else {
-                    outputDiv.innerText = 'Error: ' + (data.error || 'Unknown error');
-                    statusMessage.textContent = 'Extraction failed.';
-                    statusMessage.classList.add('error');
+                    statusMessage.textContent = 'Error fetching voices: ' + (data.error || 'Unknown error');
+                    statusMessage.classList.remove('text-yellow-500', 'text-green-500');
+                    statusMessage.classList.add('text-red-500');
                 }
             } catch (e) {
-                outputDiv.innerText = 'Network error: ' + e.message;
-                statusMessage.textContent = 'Network error during extraction.';
-                statusMessage.classList.add('error');
+                statusMessage.textContent = 'Network error fetching voices: ' + e.message;
+                statusMessage.classList.remove('text-yellow-500', 'text-green-500');
+                statusMessage.classList.add('text-red-500');
             }
         }
 
-        function speakText(text) {
-            console.log('speakText called with text length:', text.length);
-            if (!('speechSynthesis' in window)) {
-                console.error('Speech Synthesis not supported in this browser.');
-                statusMessage.textContent = 'Error: Speech Synthesis not supported in your browser.';
-                statusMessage.classList.add('error');
-                setControlsState(false, true);
-                return;
-            }
-            if (voices.length === 0) {
-                console.warn('No voices available for speech synthesis.');
-                statusMessage.textContent = 'Warning: No speech voices available. Please check browser settings.';
-                statusMessage.classList.add('error');
-                setControlsState(false, true);
-                return;
-            }
+        speedSlider.addEventListener('input', () => {
+            speedValueSpan.textContent = `${speedSlider.value}x`;
+        });
 
-            if (speechSynthesis.speaking) {
-                speechSynthesis.cancel();
-                console.log('SpeechSynthesis cancelled existing speech.');
-            }
-            
-            // Create a new utterance only if it's null or the text has changed
-            if (!utterance || utterance.text !== text) {
-                utterance = new SpeechSynthesisUtterance(text);
-                if (selectedVoice) {
-                    utterance.voice = selectedVoice;
-                    console.log('Using selected voice:', selectedVoice.name);
-                } else {
-                    console.warn('No specific voice selected, using default browser voice.');
-                }
-                utterance.rate = parseFloat(speedSlider.value);
+        pitchSlider.addEventListener('input', () => {
+            pitchValueSpan.textContent = `${pitchSlider.value}`;
+        });
 
-                utterance.onstart = () => {
-                    console.log('SpeechSynthesisUtterance.onstart');
-                    setControlsState(true, true);
-                };
-                utterance.onend = () => {
-                    console.log('SpeechSynthesisUtterance.onend');
-                    setControlsState(false, true);
-                };
-                utterance.onerror = (event) => {
-                    console.error('SpeechSynthesisUtterance.onerror', event);
-                    statusMessage.textContent = `Speech error: ${event.error}`;
-                    statusMessage.classList.add('error');
-                    setControlsState(false, true);
-                };
-            }
-            
-            speechSynthesis.speak(utterance);
-            console.log('SpeechSynthesis.speak called. speechSynthesis.speaking (immediately after call):', speechSynthesis.speaking);
-            
-            setTimeout(() => {
-                console.log('SpeechSynthesis.speaking (after 1 second):', speechSynthesis.speaking);
-                if (!speechSynthesis.speaking && utterance.text.length > 0) {
-                    console.warn('SpeechSynthesis did not start speaking despite having text. Possible browser issue or voice problem.');
-                    statusMessage.textContent = 'Warning: Speech did not start. Check browser settings or try another voice.';
-                    statusMessage.classList.add('error');
-                }
-            }, 1000); // Check after 1 second
-        }
-
-        function playText() {
-            console.log('playText called. speechSynthesis.paused:', speechSynthesis.paused, 'speechSynthesis.speaking:', speechSynthesis.speaking);
-            if (speechSynthesis.paused) {
-                speechSynthesis.resume();
-                setControlsState(true, true);
-                console.log('SpeechSynthesis resumed.');
-            } else if (!speechSynthesis.speaking && outputDiv.innerText && utterance) { // Ensure utterance exists
-                speakText(outputDiv.innerText);
-                console.log('SpeechSynthesis started from playText.');
-            }
-        }
-
-        function pauseText() {
-            console.log('pauseText called. speechSynthesis.speaking:', speechSynthesis.speaking);
-            if (speechSynthesis.speaking) {
-                speechSynthesis.pause();
-                setControlsState(false, true);
-                console.log('SpeechSynthesis paused.');
-            }
-        }
-
-        function stopText() {
-            console.log('stopText called. speechSynthesis.speaking:', speechSynthesis.speaking, 'speechSynthesis.paused:', speechSynthesis.paused);
-            if (speechSynthesis.speaking || speechSynthesis.paused) {
-                speechSynthesis.cancel();
-                setControlsState(false, true);
-                console.log('SpeechSynthesis cancelled.');
-            }
-        }
+        // Initialize selectors
+        populateVoiceAndLanguageSelectors();
     </script>
 </body>
 </html>
