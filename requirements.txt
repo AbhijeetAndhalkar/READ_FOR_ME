@@ -1,6 +1,8 @@
-Flask
-requests
+fastapi
+uvicorn
+httpx
+pydantic-settings
 beautifulsoup4
 python-readability
-flask-cors
 google-cloud-texttospeech
+gunicorn
